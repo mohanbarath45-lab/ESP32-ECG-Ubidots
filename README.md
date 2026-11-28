@@ -1,50 +1,48 @@
 # ESP32 ECG to Ubidots
 
-A project outline for an ESP32 Dev Module connected to an AD8232 ECG sensor, with readings intended for an Ubidots dashboard over MQTT.
+Starter firmware for an ESP32 Dev Module connected to an AD8232 ECG sensor, publishing readings to Ubidots over MQTT.
 
-> **Firmware status:** The original working `.ino` source has not been supplied, so this repository does not include firmware and does not claim to reproduce the original implementation.
+> **This is newly written starter code, not the original recovered firmware.** The original working `.ino` source has not been supplied.
 
 ## Hardware and wiring
 
-| AD8232 signal | ESP32 Dev Module pin | Purpose |
-| --- | --- | --- |
-| OUT | GPIO34 | Analog ECG signal input |
-| LO+ | GPIO25 | Lead-off status output |
-| LO- | GPIO26 | Lead-off status output |
-| GND | GND | Common ground |
-| 3.3V | 3V3 | Sensor power, if supported by your AD8232 board |
+| AD8232 signal | ESP32 Dev Module pin |
+| --- | --- |
+| OUT | GPIO34 (analog input) |
+| LO+ | GPIO25 |
+| LO- | GPIO26 |
+| GND | GND |
+| 3.3V | 3V3, only if supported by your AD8232 board |
 
-Check the pin labels and voltage requirements printed for your specific AD8232 module before connecting power. GPIO34 is an input-only ESP32 pin, which suits the analog output.
+Check your specific module's labels and voltage requirements before connecting power.
 
-## Planned data path
+## Firmware
 
-1. Read the AD8232 analog output on GPIO34 and monitor LO+ / LO- on GPIO25 / GPIO26.
-2. Connect to Ubidots using MQTT and the Arduino `PubSubClient` library.
-3. Publish the ECG value to the device and variable labels below.
+Open [`esp32_ecg_ubidots.ino`](firmware/esp32_ecg_ubidots/esp32_ecg_ubidots.ino). This basic connectivity example reads GPIO34 once per second and publishes the value as `ecg_value`. That rate is for checking the connection and viewing slow trends; it cannot capture or reconstruct an ECG waveform and is not diagnostic. LO+ and LO- levels are printed to Serial for observation.
 
-These are project targets, not a claim that firmware is currently present or verified.
-
-## Ubidots MQTT settings
+The sketch uses the Arduino `PubSubClient` library and Ubidots settings:
 
 | Setting | Value |
 | --- | --- |
 | MQTT host | `industrial.api.ubidots.com` |
+| MQTT TLS port | `8883` |
 | Device label | `esp32_ecg` |
 | Variable label | `ecg_value` |
-| Arduino library | `PubSubClient` |
 
-The Ubidots token and Wi-Fi credentials are private configuration values. Do not commit real credentials. If firmware is added later, provide only a placeholder template such as `secrets.example.h`, and keep the real secrets out of Git.
+## Setup
 
-## Firmware and setup
+1. In Arduino IDE, select **ESP32 Dev Module** and install **PubSubClient**.
+2. In the firmware folder, copy [`secrets.example.h`](firmware/esp32_ecg_ubidots/secrets.example.h) to `secrets.h`.
+3. Add your Wi-Fi name/password and Ubidots token to the private `secrets.h`. Paste the current Ubidots MQTT CA certificate into `UBIDOTS_ROOT_CA`; the sketch checks the certificate and uses TLS.
+4. Keep `secrets.h` private. The repository `.gitignore` excludes this file. Never put real credentials in a public commit.
+5. Connect the sensor, upload the sketch, and open Serial Monitor at 115200 baud to see the ADC and lead-status pin readings.
 
-The exact original `.ino` source is still needed before firmware can be added. Until then, this repository is documentation-only; no upload, sampling rate, MQTT topic format, reconnect behavior, or dashboard configuration is asserted here.
-
-When the source is available, setup instructions can document the required ESP32 board package, `PubSubClient`, private credentials, Ubidots device/variable setup, and upload steps based on the actual code.
+Ubidots MQTT uses the account token as the username and a blank password. The sketch targets `/v1.6/devices/esp32_ecg` with the `ecg_value` variable.
 
 ## Safety and scope
 
-This is an educational electronics and data-visualization project. It is not a medical device and must not be used to diagnose, monitor, or make decisions about anyone's health. Do not attach an experimental circuit to a person while it is connected to mains-powered or otherwise unsafe equipment. Follow the sensor manufacturer's instructions and get qualified supervision for any human-connected testing.
+This is an educational electronics and data-visualization example, not a medical device. Do not use it to diagnose, monitor, or make health decisions. Follow the sensor manufacturer's directions and get qualified supervision for any human-connected testing. Never connect a person to a circuit that is connected to mains-powered or unsafe equipment.
 
 ## License
 
-This project is released under the MIT License; see [LICENSE](LICENSE).
+MIT License; see [LICENSE](LICENSE).
